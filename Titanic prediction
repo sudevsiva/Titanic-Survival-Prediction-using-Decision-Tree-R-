@@ -1,0 +1,42 @@
+data("titanic_train")
+View(titanic_train)
+
+titanic=titanic_train
+
+#select useful coloumns
+
+tit=titanic[ ,c("Survived","Pclass","Sex","Age","SibSp","Parch","Fare","Embarked")]
+
+#handling missing values
+tit$Age[is.na(tit$Age)]=median(tit$Age,na.rm=TRUE)
+tit$Embarked[is.na(tit$Embarked)]="S"
+
+#converted categorical column into factors
+
+tit$Survived=as.factor(tit$Survived)
+tit$Pclass=as.factor(tit$Pclass)
+tit$Sex=as.factor(tit$Sex)
+tit$Embarked=as.factor(tit$Embarked)
+
+#spliting test and train
+train_index=createDataPartition(tit$Survived,p=.8,list=FALSE)
+train_data=tit[train_index, ]
+test_data=tit[-train_index, ]
+
+#building decission tree model
+tree_model=rpart(Survived ~ ., data=train_data)
+
+#visualizing tree
+
+rpart.plot(tree_model)
+
+#testing
+tree_pred=predict(tree_model,test_data,type="class")
+
+#modelEvaluation
+con=confusionMatrix(tree_pred,test_data$Survived)
+con
+
+#accuaracy
+accuracy=con$overall["Accuracy"]
+print(paste("accuracy :",round(accuracy ,3)))
